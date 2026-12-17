@@ -97,6 +97,13 @@ class QrCodeGeneratorTest {
     }
 
     @Test
+    void shouldAppendPngSuffixOnlyIfMissing(@TempDir Path dir) {
+        assertEquals(dir.resolve("qr.png"), QrCodeGenerator.withPngSuffix(dir.resolve("qr")));
+        assertEquals(dir.resolve("qr.jpg.png"), QrCodeGenerator.withPngSuffix(dir.resolve("qr.jpg")));
+        assertEquals(dir.resolve("QR.PNG"), QrCodeGenerator.withPngSuffix(dir.resolve("QR.PNG")));
+    }
+
+    @Test
     void shouldCreateMissingParentDirectories(@TempDir Path dir) {
         Path target = dir.resolve("a").resolve("b").resolve("qr.png");
 

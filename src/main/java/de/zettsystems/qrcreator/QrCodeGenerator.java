@@ -14,6 +14,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Locale;
 import java.util.Map;
 
 public class QrCodeGenerator {
@@ -51,6 +52,11 @@ public class QrCodeGenerator {
             return Map.of();
         }
         return Map.of(EncodeHintType.CHARACTER_SET, StandardCharsets.UTF_8.name());
+    }
+
+    static Path withPngSuffix(Path file) {
+        String name = file.getFileName().toString();
+        return name.toLowerCase(Locale.ROOT).endsWith(".png") ? file : file.resolveSibling(name + ".png");
     }
 
     public void writeToFile(String input, int width, int height, Path outputFile) {

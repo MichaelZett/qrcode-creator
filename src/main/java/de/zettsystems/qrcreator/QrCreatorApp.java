@@ -8,13 +8,13 @@ import java.awt.datatransfer.StringSelection;
 import java.awt.datatransfer.Transferable;
 import java.awt.datatransfer.UnsupportedFlavorException;
 import java.awt.image.BufferedImage;
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Supplier;
 
@@ -252,10 +252,7 @@ final class QrCreatorApp {
         if (chooser.showSaveDialog(frame) != JFileChooser.APPROVE_OPTION) {
             return;
         }
-        Path target = chooser.getSelectedFile().toPath();
-        if (!target.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".png")) {
-            target = target.resolveSibling(target.getFileName() + ".png");
-        }
+        Path target = QrCodeGenerator.withPngSuffix(chooser.getSelectedFile().toPath());
         try {
             generator.writeToFile(currentPayload, EXPORT_SIZE, EXPORT_SIZE, target);
             JOptionPane.showMessageDialog(frame, Messages.get("dialog.saved", target), Messages.get("app.title"),
@@ -285,44 +282,11 @@ final class QrCreatorApp {
         }
     }
 
-    /**
-     * Decodes a file list (files copied in the file manager or dropped) or an image (e.g. a screenshot).
-     *
-     * @return false if the transferable holds neither
-     */
+    /** @return false if the transferable holds no image */
     private boolean decode(Transferable transferable) throws UnsupportedFlavorException, IOException {
-        if (transferable == null) {
-            return false;
-        }
-        if (transferable.isDataFlavorSupported(DataFlavor.javaFileListFlavor)) {
-            List<?> files = (List<?>) transferable.getTransferData(DataFlavor.javaFileListFlavor);
-            if (!files.isEmpty() && files.getFirst() instanceof File file) {
-                decodeInBackground(() -> decoder.decode(file.toPath()));
-                return true;
-            }
-        }
-        if (transferable.isDataFlavorSupported(DataFlavor.imageFlavor)) {
-            Image image = (Image) transferable.getTransferData(DataFlavor.imageFlavor);
-            decodeInBackground(() -> decoder.decode(toBufferedImage(image)));
-            return true;
-        }
-        return false;
-    }
-
-    private static BufferedImage toBufferedImage(Image image) {
-        if (image instanceof BufferedImage buffered) {
-            return buffered;
-        }
-        int width = image.getWidth(null);
-        int height = image.getHeight(null);
-        if (width <= 0 || height <= 0) {
-            throw new IllegalArgumentException(Messages.get("error.decode.image"));
-        }
-        BufferedImage copy = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
-        Graphics2D g = copy.createGraphics();
-        g.drawImage(image, 0, 0, null);
-        g.dispose();
-        return copy;
+        Optional<Supplier<List<String>>> task = ImageTransfer.decodeTask(transferable, decoder);
+        task.ifPresent(this::decodeInBackground);
+        return task.isPresent();
     }
 
     /** Large photos take a moment with TRY_HARDER, so decoding runs off the event thread. */
