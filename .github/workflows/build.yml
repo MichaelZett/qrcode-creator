@@ -153,7 +153,7 @@ jobs:
           GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
         run: |
           cd dist
-          sha256sum *.zip > SHA256SUMS
+          sha256sum -- *.zip > SHA256SUMS
           files="dist/*.zip"$'\n'"dist/SHA256SUMS"
           if [ -n "$GPG_PRIVATE_KEY" ]; then
             echo "$GPG_PRIVATE_KEY" | gpg --batch --import
