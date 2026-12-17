@@ -267,7 +267,7 @@ final class QrCreatorApp {
             if (!decode(Toolkit.getDefaultToolkit().getSystemClipboard().getContents(null))) {
                 error(Messages.get("error.decode.clipboard"));
             }
-        } catch (UnsupportedFlavorException | IOException | IllegalStateException ex) {
+        } catch (UnsupportedFlavorException | IOException | IllegalStateException _) {
             error(Messages.get("error.decode.clipboard"));
         }
     }
@@ -326,7 +326,7 @@ final class QrCreatorApp {
                 frame.setCursor(null);
                 try {
                     showDecoded(get());
-                } catch (InterruptedException ex) {
+                } catch (InterruptedException _) {
                     Thread.currentThread().interrupt();
                 } catch (ExecutionException ex) {
                     Throwable cause = ex.getCause();
@@ -373,7 +373,7 @@ final class QrCreatorApp {
             }
             try {
                 return decode(support.getTransferable());
-            } catch (UnsupportedFlavorException | IOException ex) {
+            } catch (UnsupportedFlavorException | IOException _) {
                 error(Messages.get("error.decode.image"));
                 return false;
             }

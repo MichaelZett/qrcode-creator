@@ -24,7 +24,7 @@ final class AppVersion {
             String version = properties.getProperty("version", "");
             // an unfiltered resource (e.g. an IDE build without Gradle) still contains the placeholder
             return version.isBlank() || version.startsWith("$") ? UNKNOWN : version;
-        } catch (IOException e) {
+        } catch (IOException _) {
             return UNKNOWN;
         }
     }

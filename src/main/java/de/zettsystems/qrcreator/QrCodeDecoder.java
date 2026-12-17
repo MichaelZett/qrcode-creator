@@ -43,7 +43,7 @@ public class QrCodeDecoder {
             // light code on dark background; the ALSO_INVERTED hint is only honoured by MultiFormatReader
             try {
                 return decode(source.invert());
-            } catch (ReaderException inverted) {
+            } catch (ReaderException _) {
                 throw new IllegalArgumentException(Messages.get("error.decode.notfound"), e);
             }
         }
@@ -73,7 +73,7 @@ public class QrCodeDecoder {
                 texts.add(result.getText());
             }
             return new ArrayList<>(texts);
-        } catch (ReaderException e) {
+        } catch (ReaderException _) {
             // the multi reader misses some single codes (e.g. in photos), the single reader is more tolerant
             return List.of(new QRCodeReader().decode(bitmap, HINTS).getText());
         }
