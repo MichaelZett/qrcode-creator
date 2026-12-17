@@ -23,7 +23,7 @@ body:
       label: How to reproduce
       description: >
         The steps that show it: which type you picked (URL/text, email, phone,
-        Wi-Fi), what you entered or which image you tried to read, which
+        Wi-Fi, bank transfer), what you entered or which image you tried to read, which
         button you clicked.
     validations:
       required: true
@@ -62,7 +62,7 @@ body:
       description: >
         Attach the image that cannot be read, **but only if it contains nothing
         private** — a Wi-Fi code contains the password, a contact code a name
-        and number. If in doubt, create a code with harmless content that
+        and number, a bank transfer code the account. If in doubt, create a code with harmless content that
         shows the same problem.
   - type: textarea
     id: logs
