@@ -1,12 +1,19 @@
 package de.zettsystems.qrcreator;
 
+import de.zettsystems.girocode.GiroCode;
+
+import java.math.BigDecimal;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.Set;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /**
  * Builds the payload for common QR code types.
  */
 final class QrPayload {
+    private static final Pattern AMOUNT = Pattern.compile("\\d{1,9}([.,]\\d{1,2})?");
 
     private QrPayload() {
     }
@@ -42,6 +49,30 @@ final class QrPayload {
             sb.append("P:").append(escapeWifi(requireNotBlank(password, "field.password"))).append(';');
         }
         return sb.append(';').toString();
+    }
+
+    /**
+     * SEPA credit transfer (GiroCode) that banking apps read.
+     *
+     * @param bic    may be blank
+     * @param amount euros with a comma or a point before the cents, no thousands separators
+     * @throws IllegalArgumentException naming everything that is wrong, one problem per line
+     */
+    static String giro(String beneficiary, String iban, String bic, String amount, String remittance) {
+        GiroCode giroCode = new GiroCode(beneficiary, iban, bic, parseAmount(amount), remittance);
+        Set<GiroCode.Problem> problems = giroCode.problems();
+        if (!problems.isEmpty()) {
+            throw new IllegalArgumentException(problems.stream()
+                    .map(problem -> Messages.get("error.giro." + problem.name()))
+                    .collect(Collectors.joining("\n")));
+        }
+        return giroCode.payload();
+    }
+
+    /** Anything that is not clearly an amount becomes zero, which {@link GiroCode} reports as invalid. */
+    private static BigDecimal parseAmount(String amount) {
+        String value = amount.replace("€", "").strip();
+        return AMOUNT.matcher(value).matches() ? new BigDecimal(value.replace(',', '.')) : BigDecimal.ZERO;
     }
 
     private static String encode(String value) {

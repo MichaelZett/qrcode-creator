@@ -1,11 +1,62 @@
 package de.zettsystems.qrcreator;
 
+import de.zettsystems.girocode.GiroCode;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
+
+import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class QrPayloadTest {
+    private static final String IBAN = "DE89 3704 0044 0532 0130 00";
+
+    @BeforeAll
+    static void useEnglish() {
+        Messages.setLocale(Locale.ENGLISH);
+    }
+
+    @Test
+    void shouldBuildGiroCode() {
+        assertEquals("BCD\n002\n1\nSCT\nCOBADEFFXXX\nJörg Müßig\nDE89370400440532013000\nEUR49.90\n\n\nInvoice 123",
+                QrPayload.giro("Jörg Müßig", IBAN, "COBADEFFXXX", "49,90", "Invoice 123"));
+    }
+
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {"5|EUR5.00", "5.5|EUR5.50", "1234,50 €|EUR1234.50", " 0,01 |EUR0.01"})
+    void shouldAcceptAmountsWithCommaOrPoint(String amount, String expected) {
+        assertEquals("BCD\n002\n1\nSCT\n\nMax\nDE89370400440532013000\n" + expected, QrPayload.giro("Max", IBAN, "", amount, ""));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "0", "ten", "-5", "1.234", "1.234,50", "1e3", "12,345"})
+    void shouldRejectUnclearAmounts(String amount) {
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> QrPayload.giro("Max", IBAN, "", amount, ""));
+
+        assertEquals(Messages.get("error.giro.AMOUNT_INVALID"), ex.getMessage());
+    }
+
+    @Test
+    void shouldNameEveryGiroCodeProblem() {
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> QrPayload.giro("", "DE88 3704 0044 0532 0130 00", "", "1", ""));
+
+        assertEquals(Messages.get("error.giro.BENEFICIARY_MISSING") + "\n" + Messages.get("error.giro.IBAN_INVALID"),
+                ex.getMessage());
+    }
+
+    @ParameterizedTest
+    @EnumSource(GiroCode.Problem.class)
+    void shouldHaveATextForEveryGiroCodeProblem(GiroCode.Problem problem) {
+        assertFalse(Messages.get("error.giro." + problem.name()).isBlank());
+    }
 
     @Test
     void shouldBuildSimpleMailto() {

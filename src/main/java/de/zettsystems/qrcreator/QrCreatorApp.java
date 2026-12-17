@@ -49,6 +49,11 @@ final class QrCreatorApp {
     private final JTextField wifiSsid = new JTextField(28);
     private final JPasswordField wifiPassword = new JPasswordField(28);
     private final JComboBox<String> wifiEncryption = new JComboBox<>(new String[]{"WPA", "WEP", "nopass"});
+    private final JTextField giroName = new JTextField(28);
+    private final JTextField giroIban = new JTextField(28);
+    private final JTextField giroBic = new JTextField(28);
+    private final JTextField giroAmount = new JTextField(28);
+    private final JTextField giroRemittance = new JTextField(28);
 
     private QrCreatorApp() {
     }
@@ -67,6 +72,9 @@ final class QrCreatorApp {
         addType(types, group, "type.wifi", "wifi",
                 () -> QrPayload.wifi(wifiSsid.getText(), new String(wifiPassword.getPassword()), (String) wifiEncryption.getSelectedItem()),
                 wifiPanel(), false);
+        addType(types, group, "type.giro", "giro",
+                () -> QrPayload.giro(giroName.getText(), giroIban.getText(), giroBic.getText(), giroAmount.getText(),
+                        giroRemittance.getText()), giroPanel(), false);
 
         generateButton.addActionListener(e -> generate());
         saveButton.addActionListener(e -> save());
@@ -193,6 +201,11 @@ final class QrCreatorApp {
     private JPanel wifiPanel() {
         return form(new String[]{"label.ssid", "label.password", "label.encryption"},
                 new JComponent[]{wifiSsid, wifiPassword, wifiEncryption});
+    }
+
+    private JPanel giroPanel() {
+        return form(new String[]{"label.giroName", "label.giroIban", "label.giroBic", "label.giroAmount", "label.giroRemittance"},
+                new JComponent[]{giroName, giroIban, giroBic, giroAmount, giroRemittance});
     }
 
     private JPanel form(String[] labelKeys, JComponent[] fields) {

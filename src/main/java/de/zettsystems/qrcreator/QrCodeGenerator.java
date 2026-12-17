@@ -6,6 +6,7 @@ import com.google.zxing.WriterException;
 import com.google.zxing.client.j2se.MatrixToImageWriter;
 import com.google.zxing.common.BitMatrix;
 import com.google.zxing.qrcode.QRCodeWriter;
+import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel;
 
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
@@ -16,6 +17,7 @@ import java.nio.file.Path;
 import java.util.Map;
 
 public class QrCodeGenerator {
+    private static final String GIRO_CODE_START = "BCD\n002\n1\n";
 
     public BufferedImage generate(String input, int width, int height) {
         if (input == null || input.isBlank()) {
@@ -37,8 +39,14 @@ public class QrCodeGenerator {
     /**
      * Without a hint ZXing encodes ISO-8859-1 and turns everything else (e.g. the euro sign) into "?". UTF-8 needs
      * an ECI marker that some older scanners ignore, so it is only used when ISO-8859-1 is not enough.
+     *
+     * <p>A GiroCode declares its content as UTF-8 and has to use error correction level M.
      */
     private static Map<EncodeHintType, Object> hints(String input) {
+        if (input.startsWith(GIRO_CODE_START)) {
+            return Map.of(EncodeHintType.ERROR_CORRECTION, ErrorCorrectionLevel.M,
+                    EncodeHintType.CHARACTER_SET, StandardCharsets.UTF_8.name());
+        }
         if (StandardCharsets.ISO_8859_1.newEncoder().canEncode(input)) {
             return Map.of();
         }

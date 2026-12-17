@@ -1,16 +1,22 @@
 # ZettSystems QR-Creator
 
-Small Java tool that creates QR codes (URL/text, email, phone, Wi-Fi) as PNG files and reads the text of existing
-QR codes from images.
+Small Java tool that creates QR codes (URL/text, email, phone, Wi-Fi, bank transfer) as PNG files and reads the text
+of existing QR codes from images.
 
 Without arguments it opens a small UI: pick the type via radio button (URL/Text, email `mailto:`, phone `tel:`,
-Wi-Fi), enter the data, look at the QR code, save it as PNG. The UI is available in German and English; the
-language follows the system language and can be switched at the top right.
+Wi-Fi, bank transfer), enter the data, look at the QR code, save it as PNG. The UI is available in German and
+English; the language follows the system language and can be switched at the top right.
 
 To read a QR code, use the row at the bottom: *Open image …* (PNG, JPEG, GIF, BMP, TIFF), *From clipboard* (e.g. a
 screenshot or a file copied in the file manager) or drop the image onto the window. The encoded text appears in a
 dialog and can be copied. WebP and HEIC are not supported – convert them to PNG or JPEG first.
 With arguments the tool runs as a command-line program (see below).
+
+## Bank transfer (GiroCode)
+
+The type *Bank transfer (GiroCode)* creates a SEPA transfer following EPC069-12. Banking apps read it and fill in
+beneficiary, IBAN, amount and payment reference. The BIC is optional within the EEA. Check the result with your own
+banking app before you hand it out; the program can only tell that the IBAN is well-formed, not whose account it is.
 
 ## Download
 

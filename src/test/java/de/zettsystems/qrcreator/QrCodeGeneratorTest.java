@@ -4,6 +4,8 @@ import com.google.zxing.BinaryBitmap;
 import com.google.zxing.ChecksumException;
 import com.google.zxing.FormatException;
 import com.google.zxing.NotFoundException;
+import com.google.zxing.Result;
+import com.google.zxing.ResultMetadataType;
 import com.google.zxing.client.j2se.BufferedImageLuminanceSource;
 import com.google.zxing.common.HybridBinarizer;
 import com.google.zxing.qrcode.QRCodeReader;
@@ -14,8 +16,10 @@ import org.junit.jupiter.api.io.TempDir;
 import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Locale;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -44,6 +48,19 @@ class QrCodeGeneratorTest {
     }
 
     @Test
+    void shouldEncodeGiroCodeAsUtf8WithErrorCorrectionLevelM() throws Exception {
+        String payload = QrPayload.giro("Jörg Müßig", "DE89370400440532013000", "", "49,90", "Beitrag für März");
+
+        Result result = read(generator.generate(payload, 300, 300));
+
+        assertEquals(payload, result.getText());
+        assertEquals("M", result.getResultMetadata().get(ResultMetadataType.ERROR_CORRECTION_LEVEL));
+        byte[] content = ((List<?>) result.getResultMetadata().get(ResultMetadataType.BYTE_SEGMENTS)).stream()
+                .map(byte[].class::cast).findFirst().orElseThrow();
+        assertArrayEquals(payload.getBytes(StandardCharsets.UTF_8), content);
+    }
+
+    @Test
     void shouldRejectBlankInput() {
         assertThrows(IllegalArgumentException.class, () -> generator.generate(" ", 128, 128));
     }
@@ -57,6 +74,7 @@ class QrCodeGeneratorTest {
     void shouldRejectNonPositiveDimensions() {
         assertThrows(IllegalArgumentException.class, () -> generator.generate("abc", 0, 128));
         assertThrows(IllegalArgumentException.class, () -> generator.generate("abc", 128, -1));
+        assertThrows(IllegalArgumentException.class, () -> generator.generate("abc", 128, 0));
     }
 
     @Test
@@ -112,7 +130,11 @@ class QrCodeGeneratorTest {
     }
 
     private static String decode(BufferedImage image) throws NotFoundException, FormatException, ChecksumException {
+        return read(image).getText();
+    }
+
+    private static Result read(BufferedImage image) throws NotFoundException, FormatException, ChecksumException {
         BinaryBitmap bitmap = new BinaryBitmap(new HybridBinarizer(new BufferedImageLuminanceSource(image)));
-        return new QRCodeReader().decode(bitmap).getText();
+        return new QRCodeReader().decode(bitmap);
     }
 }
