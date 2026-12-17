@@ -1,5 +1,10 @@
 # ZettSystems QR-Creator
 
+[![Build](https://github.com/MichaelZett/qrcode-creator/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/MichaelZett/qrcode-creator/actions/workflows/build.yml?query=branch%3Amain)
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=MichaelZett_qrcode-creator&metric=alert_status)](https://sonarcloud.io/project/overview?id=MichaelZett_qrcode-creator)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=MichaelZett_qrcode-creator&metric=coverage)](https://sonarcloud.io/component_measures?id=MichaelZett_qrcode-creator&metric=coverage)
+[![Release](https://img.shields.io/github/v/release/MichaelZett/qrcode-creator)](https://github.com/MichaelZett/qrcode-creator/releases/latest)
+
 Small Java tool that creates QR codes (URL/text, email, phone, Wi-Fi, bank transfer) as PNG files and reads the text
 of existing QR codes from images.
 
