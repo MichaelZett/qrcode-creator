@@ -7,7 +7,7 @@ buildscript {
     }
     dependencies {
         classpath "org.sonarsource.scanner.gradle:sonarqube-gradle-plugin:${sonarPluginVersion}"
-        classpath "com.github.ben-manes:gradle-versions-plugin:${benManesVersionsPluginVersion}"
+        classpath "io.github.ben-manes:gradle-versions-plugin:${benManesVersionsPluginVersion}"
     }
 }
 
@@ -15,7 +15,7 @@ apply plugin: 'java'
 apply plugin: 'application'
 apply plugin: 'jacoco'
 apply plugin: 'org.sonarqube'
-apply plugin: 'com.github.ben-manes.versions'
+apply plugin: 'io.github.ben-manes.versions'
 
 group = 'de.zettsystems'
 version = appVersion
