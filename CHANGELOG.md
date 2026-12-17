@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 - 2026-12-17
 
 - New type *Bank transfer (GiroCode)*: a QR code that banking apps read as a SEPA transfer (EPC069-12). IBAN check
   digits, BIC, amount and text lengths are checked, and every problem is shown at once.
